@@ -283,6 +283,8 @@ const saved=localStorage.getItem(profileKey);if(saved){try{profile=JSON.parse(sa
     if (error) throw error;
     const remoteStorage = data?.payload?.storage;
     if (remoteStorage && Object.keys(remoteStorage).length) {
+      const versionKey = "hyakunin-cloud-version:" + signedInUser.id;
+      const shouldReload = Boolean(data.updated_at && sessionStorage.getItem(versionKey) !== data.updated_at);
       STORAGE_KEYS.forEach(key => {
         if (Object.prototype.hasOwnProperty.call(remoteStorage, key)) {
           localStorage.setItem(key, remoteStorage[key]);
@@ -290,8 +292,8 @@ const saved=localStorage.getItem(profileKey);if(saved){try{profile=JSON.parse(sa
           localStorage.removeItem(key);
         }
       });
-      if (data.updated_at) sessionStorage.setItem("hyakunin-cloud-version:" + signedInUser.id, data.updated_at);
-      return true;
+      if (data.updated_at) sessionStorage.setItem(versionKey, data.updated_at);
+      return shouldReload;
     }
     await pushCloud();
     return false;

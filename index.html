@@ -29,15 +29,10 @@ const screens=["profileScreen","homeScreen","settingsScreen","quizScreen","resul
 function show(id){screens.forEach(s=>$(s).classList.toggle("hidden",s!==id))}
 function getWrong(){try{return JSON.parse(localStorage.getItem(wrongKey)||"[]")}catch(e){return []}}
 function loadFriends(){try{return JSON.parse(localStorage.getItem(friendsKey)||"[]")}catch(e){return []}}
+function saveFriends(){localStorage.setItem(friendsKey,JSON.stringify(friendRecords))}
 function loadProgress(){try{return JSON.parse(localStorage.getItem(progressKey)||'{"total":0,"correct":0,"tests":0,"lastTest":null}')}catch(e){return {total:0,correct:0,tests:0,lastTest:null}}}
 function saveProgress(){localStorage.setItem(progressKey,JSON.stringify(progress))}
-function progressSnapshot(){return {total:progress.total,correct:progress.correct,tests:progress.tests,accuracy:progress.total?Math.round(progress.correct/progress.total*100):0,lastTest:progress.lastTest}}
-function loadFriends(){try{return JSON.parse(localStorage.getItem(friendsKey)||"[]")}catch(e){return []}}
-function saveFriends(){localStorage.setItem(friendsKey,JSON.stringify(friendRecords))}
-function loadProgress(){try{return JSON.parse(localStorage.getItem(progressKey)||'{"total":0,"correct":0,"tests":0,"lastTest":null}') }catch(e){return {total:0,correct:0,tests:0,lastTest:null}}}
-function saveProgress(){localStorage.setItem(progressKey,JSON.stringify(progress))}
 function progressSnapshot(){return {total:progress.total,correct:progress.correct,tests:progress.tests,accuracy:progress.total?Math.round(progress.correct/progress.total*100):0,lastTest:progress.lastTest,name:profile?.name||"ユーザー",updatedAt:Date.now()}}
-function saveFriends(){localStorage.setItem(friendsKey,JSON.stringify(friendRecords))}
 function saveWrong(ids){localStorage.setItem(wrongKey,JSON.stringify([...new Set(ids)]))}
 function shuffle(a){return [...a].sort(()=>Math.random()-.5)}
 function updateProfilePreview(){if(avatarData)$("avatarPreview").src=avatarData}

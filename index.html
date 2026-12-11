@@ -25,7 +25,7 @@
 <section class="panel" id="accountScreen">
 <h2>アカウント</h2>
 <p class="muted">ユーザー名とパスワードでログイン。メールアドレスは不要だよ。</p>
-<label for="accountUsername">ユーザー名（半角英数字・_、2〜24文字）</label>
+<label for="accountUsername">ログインID（半角英数字・_、2〜24文字）※プロフィールの表示名とは別だよ</label>
 <input id="accountUsername" type="text" maxlength="24" autocomplete="username" placeholder="例：sally_01">
 <label for="accountPassword">パスワード（8文字以上）</label>
 <input id="accountPassword" type="password" minlength="8" maxlength="72" autocomplete="current-password" placeholder="パスワード">
@@ -118,7 +118,7 @@ function runResearch(term){
    }
   });
  }
- if(category==="background"&&["平安時代","平安","時代"].some(x=>q.includes(x))){
+ if((category==="background"||category==="all")&&["平安時代","平安","時代"].some(x=>q.includes(x))){
   results.unshift({title:"平安時代の和歌",tag:"時代背景",body:"平安時代には、宮廷や貴族のあいだで和歌が大切な教養・コミュニケーションとして用いられたよ。季節、恋、別れ、旅などを、限られた言葉と季節の景物に重ねて表現したんだ。"});
  }
  if(!results.length){box.innerHTML='<p class="small">一致する項目が見つからなかったよ。作者名・歌番号・上の句・下の句で試してみてね。</p>';return}
@@ -542,7 +542,7 @@ const saved=localStorage.getItem(profileKey);if(saved){try{profile=JSON.parse(sa
       name = String(name || "さり").trim();
       const merged = { name, avatar };
       if (JSON.stringify(merged) !== JSON.stringify(localProfile)) localStorage.setItem("hyakunin-profile-v2", JSON.stringify(merged));
-      if ((!cloudAvatar && localAvatar) || data.display_name !== name) {
+      if ((localAvatar && cloudAvatar !== localAvatar) || data.display_name !== name) {
         const { error: saveError } = await accountClient.from("profiles").upsert({id:signedInUser.id,display_name:name,avatar_url:avatar || null},{onConflict:"id"});
         if (saveError) console.warn("profile sync failed",saveError);
       }

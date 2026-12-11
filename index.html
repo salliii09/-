@@ -27,8 +27,17 @@ const $=id=>document.getElementById(id),profileKey="hyakunin-profile-v2",wrongKe
 let profile=null,avatarData="",current=[],index=0,wrong=[],answers=[],friendPeer=null,friendCode="",friendConnections=new Map(),pendingFriends=new Map(),friendRecords=loadFriends(),progress=loadProgress(),settings={from:1,to:100,direction:"poem-author",answerMode:"choice",count:10,order:"random"};
 const screens=["profileScreen","homeScreen","settingsScreen","quizScreen","results","friendScreen","wrongScreen"];
 function show(id){screens.forEach(s=>$(s).classList.toggle("hidden",s!==id))}
-function getWrong(){try{return JSON.parse(localStorage.getItem(wrongKey)||"[]")}catch(e){return []}}\nfunction loadFriends(){try{return JSON.parse(localStorage.getItem(friendsKey)||"[]")}catch(e){return []}}\nfunction saveFriends(){localStorage.setItem(friendsKey,JSON.stringify(friendRecords))}\nfunction loadProgress(){try{return JSON.parse(localStorage.getItem(progressKey)||"{\\"total\\":0,\\"correct\\":0,\\"tests\\":0,\\"lastTest\\":null}")}catch(e){return {total:0,correct:0,tests:0,lastTest:null}}}\nfunction saveProgress(){localStorage.setItem(progressKey,JSON.stringify(progress))}\nfunction progressSnapshot(){return {total:progress.total,correct:progress.correct,tests:progress.tests,accuracy:progress.total?Math.round(progress.correct/progress.total*100):0,lastTest:progress.lastTest,name:profile?.name||"ユーザー",updatedAt:Date.now()}}
-function saveWrong(ids){localStorage.setItem(wrongKey,JSON.stringify([...new Set(ids)]))}
+function getWrong(){try{return JSON.parse(localStorage.getItem(wrongKey)||"[]")}catch(e){return []}}
+function loadFriends(){try{return JSON.parse(localStorage.getItem(friendsKey)||"[]")}catch(e){return []}}
+function loadProgress(){try{return JSON.parse(localStorage.getItem(progressKey)||'{"total":0,"correct":0,"tests":0,"lastTest":null}')}catch(e){return {total:0,correct:0,tests:0,lastTest:null}}}
+function saveProgress(){localStorage.setItem(progressKey,JSON.stringify(progress))}
+function progressSnapshot(){return {total:progress.total,correct:progress.correct,tests:progress.tests,accuracy:progress.total?Math.round(progress.correct/progress.total*100):0,lastTest:progress.lastTest}}
+function loadFriends(){try{return JSON.parse(localStorage.getItem(friendsKey)||"[]")}catch(e){return []}}
+function saveFriends(){localStorage.setItem(friendsKey,JSON.stringify(friendRecords))}
+function loadProgress(){try{return JSON.parse(localStorage.getItem(progressKey)||'{"total":0,"correct":0,"tests":0,"lastTest":null}') }catch(e){return {total:0,correct:0,tests:0,lastTest:null}}}
+function saveProgress(){localStorage.setItem(progressKey,JSON.stringify(progress))}
+function progressSnapshot(){return {total:progress.total,correct:progress.correct,tests:progress.tests,accuracy:progress.total?Math.round(progress.correct/progress.total*100):0,lastTest:progress.lastTest,name:profile?.name||"ユーザー",updatedAt:Date.now()}}
+function saveFriends(){localStorage.setItem(friendsKey,JSON.stringify(friendRecords))}\nfunction saveWrong(ids){localStorage.setItem(wrongKey,JSON.stringify([...new Set(ids)]))}
 function shuffle(a){return [...a].sort(()=>Math.random()-.5)}
 function updateProfilePreview(){if(avatarData)$("avatarPreview").src=avatarData}
 $("avatarFile").onchange=e=>{const file=e.target.files[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{avatarData=reader.result;updateProfilePreview()};reader.readAsDataURL(file)};
@@ -38,18 +47,87 @@ $("editProfile").onclick=()=>{ $("nickname").value=profile?.name||"";avatarData=
 $("testBtn").onclick=()=>show("settingsScreen");
 $("battleBtn").onclick=()=>location.href="./battle.html";
 $("friendBtn").onclick=()=>show("friendScreen");
-$("connectBack").onclick=showHome;
-$("connectFriend").onclick=()=>{$("friendConnectStatus").textContent="友達コードでの接続機能はまだ準備中だよ。";};
-$("showMyCode").onclick=()=>{$("myFriendCode").classList.remove("hidden");$("myFriendCode").textContent="友達コードの発行機能はこれから追加するね。";};
-$("progressBack").onclick=showHome;
+
 $("settingsBack").onclick=showHome;
 $("wrongBtn").onclick=()=>{renderWrongList();show("wrongScreen")};
 $("wrongBack").onclick=showHome;
 $("friendBack").onclick=showHome;
+$("friendBtn").onclick=()=>{show("friendScreen");ensureFriendPeer();renderFriends();renderFriendRequests();renderFriendProgress()};
 $("friendConnectTab").onclick=()=>{$("friendConnectArea").classList.remove("hidden");$("friendProgressArea").classList.add("hidden")};
-$("friendProgressTab").onclick=()=>{$("friendProgressArea").classList.remove("hidden");$("friendConnectArea").classList.add("hidden")};
-$("connectFriend").onclick=()=>{$("friendConnectStatus").textContent="友達コードでの接続機能はまだ準備中だよ。";};
-$("showMyCode").onclick=()=>{$("myFriendCode").classList.remove("hidden");$("myFriendCode").textContent="友達コードの発行機能はこれから追加するね。"};
+$("friendProgressTab").onclick=()=>{$("friendProgressArea").classList.remove("hidden");$("friendConnectArea").classList.add("hidden");renderFriendProgress()};
+function ensureFriendPeer(){
+ if(friendPeer&&friendPeer.open)return;
+ if(typeof window.Peer!=="function"){$("friendConnectStatus").textContent="通信機能を読み込めなかったよ。再読み込みしてね。";return}
+ if(!friendCode){friendCode=localStorage.getItem("hyakunin-friend-code-v1")||Math.random().toString(36).slice(2,10).toUpperCase();localStorage.setItem("hyakunin-friend-code-v1",friendCode)}
+ friendPeer=new Peer("hyakunin-friend-"+friendCode.toLowerCase());
+ friendPeer.on("open",()=>{$("friendConnectStatus").textContent="オンラインだよ。友達コードを交換して接続できるよ。";connectSavedFriends()});
+ friendPeer.on("connection",c=>setupFriendConnection(c));
+ friendPeer.on("error",e=>{$("friendConnectStatus").textContent=e.type==="unavailable-id"?"この友達コードは別の端末で使用中だよ。":"通信エラー："+(e.type||"不明")+"。相手もページを開いているか確認してね。"});
+}
+function setupFriendConnection(c){
+ friendConnections.set(c.peer,c);
+ c.on("open",()=>c.send({type:"hello",code:friendCode,name:profile?.name||"ユーザー",progress:progressSnapshot()}));
+ c.on("data",d=>handleFriendData(c,d));
+ c.on("close",()=>{friendConnections.delete(c.peer);const r=friendRecords.find(x=>"hyakunin-friend-"+x.code.toLowerCase()===c.peer);if(r){r.online=false;saveFriends()}renderFriends()});
+}
+function connectSavedFriends(){
+ friendRecords.forEach(r=>{const id="hyakunin-friend-"+r.code.toLowerCase();if(friendCode<r.code&&!friendConnections.has(id)){const c=friendPeer.connect(id,{reliable:true});setupFriendConnection(c)}});
+}
+function handleFriendData(c,d){
+ if(!d)return;
+ if(d.type==="hello"){
+  const code=String(d.code||"").toUpperCase();if(!code)return;
+  const old=friendRecords.find(x=>x.code===code);
+  if(old){old.name=d.name||old.name;old.progress=d.progress||old.progress;old.online=true;saveFriends();c.send({type:"accepted",code:friendCode,name:profile?.name||"ユーザー",progress:progressSnapshot()});renderFriends();renderFriendProgress()}
+  else{pendingFriends.set(c.peer,{code,name:d.name||"友達",progress:d.progress||null,connection:c});renderFriendRequests();$("friendConnectStatus").textContent=(d.name||"友達")+" から友達リクエストが届いたよ。"}
+ }
+ if(d.type==="accepted"){
+  const code=String(d.code||c.peer.replace("hyakunin-friend-","")).toUpperCase();
+  if(!friendRecords.some(x=>x.code===code))friendRecords.push({code,name:d.name||"友達",progress:d.progress||null,online:true});
+  const r=friendRecords.find(x=>x.code===code);if(r){r.name=d.name||r.name;r.progress=d.progress||r.progress;r.online=true}
+  saveFriends();c.send({type:"profile",code:friendCode,name:profile?.name||"ユーザー",progress:progressSnapshot()});renderFriends();renderFriendProgress();$("friendConnectStatus").textContent="友達追加が完了したよ！";
+ }
+ if(d.type==="profile"){
+  const r=friendRecords.find(x=>x.code===String(d.code||"").toUpperCase()||"hyakunin-friend-"+x.code.toLowerCase()===c.peer);
+  if(r){r.name=d.name||r.name;r.progress=d.progress||r.progress;r.online=true;saveFriends();renderFriends();renderFriendProgress()}
+ }
+}
+function renderFriendRequests(){
+ const el=$("friendRequests");el.innerHTML="";
+ if(!pendingFriends.size){el.textContent="リクエストはありません。";return}
+ pendingFriends.forEach((r,id)=>{
+  const d=document.createElement("div");d.className="resultrow";const label=document.createElement("b");label.textContent=r.name+"（"+r.code+"）";
+  const yes=document.createElement("button");yes.textContent="追加する";yes.onclick=()=>{if(!friendRecords.some(x=>x.code===r.code))friendRecords.push({code:r.code,name:r.name,progress:r.progress,online:true});saveFriends();r.connection.send({type:"accepted",code:friendCode,name:profile?.name||"ユーザー",progress:progressSnapshot()});pendingFriends.delete(id);renderFriendRequests();renderFriends();renderFriendProgress()};
+  const no=document.createElement("button");no.className="secondary";no.textContent="拒否";no.onclick=()=>{r.connection.close();pendingFriends.delete(id);renderFriendRequests()};
+  d.append(label,yes,no);el.append(d);
+ });
+}
+function renderFriends(){
+ const el=$("friendsList");el.innerHTML="";
+ if(!friendRecords.length){el.textContent="まだ友達はいません。";return}
+ friendRecords.forEach(r=>{const d=document.createElement("div");d.className="resultrow";const b=document.createElement("b");b.textContent=r.name+" ・ "+r.code;const st=document.createElement("span");st.className="small";st.textContent=r.online?"　オンライン":"　オフライン";d.append(b,st);el.append(d)});
+}
+function renderFriendProgress(){
+ const el=$("friendProgressList");el.innerHTML="";
+ if(!friendRecords.length){el.textContent="まだ友達はいません。先に友達と接続してね。";return}
+ friendRecords.forEach(r=>{const d=document.createElement("div");d.className="resultrow";const b=document.createElement("b");b.textContent=r.name;const p=document.createElement("div");p.className="small";const x=r.progress||{};p.textContent=x.total!=null?"回答 "+x.total+"問 ・ 正解率 "+(x.accuracy??0)+"% ・ テスト "+(x.tests||0)+"回 ・ 最終学習 "+(x.lastTest||"記録なし"):"学習データ未受信。友達がオンラインになると同期されるよ。";d.append(b,p);el.append(d)});
+}
+$("showMyCode").onclick=()=>{ensureFriendPeer();$("myFriendCode").classList.remove("hidden");$("myFriendCode").textContent="あなたの友達コード："+friendCode+"（このコードを友達に教えてね）";};
+$("connectFriend").onclick=()=>{
+ const code=$("friendCode").value.trim().toUpperCase();
+ if(!/^[A-Z0-9]{6,12}$/.test(code)){$("friendConnectStatus").textContent="友達コードは英数字6〜12文字で入力してね。";return}
+ if(code===friendCode){$("friendConnectStatus").textContent="自分自身は追加できないよ。";return}
+ if(friendRecords.some(x=>x.code===code)){$("friendConnectStatus").textContent="この友達はすでに追加済みだよ。";return}
+ ensureFriendPeer();if(!friendPeer)return;
+ const c=friendPeer.connect("hyakunin-friend-"+code.toLowerCase(),{reliable:true});setupFriendConnection(c);
+ c.on("open",()=>{$("friendConnectStatus").textContent="リクエストを送信したよ。相手が「追加する」を押すと友達になるよ。"});
+ c.on("error",()=>{$("friendConnectStatus").textContent="接続できなかったよ。相手もFRIENDを開いているか、コードが正しいか確認してね。"});
+};
+function broadcastProgress(){
+ const data={type:"profile",code:friendCode,name:profile?.name||"ユーザー",progress:progressSnapshot()};
+ friendConnections.forEach(c=>{if(c.open)c.send(data)});
+}
+renderFriends();renderFriendProgress();
 function renderWrongList(){const ids=getWrong();$("wrongInfo").textContent=ids.length? "保存されている間違い："+ids.length+"問":"まだ間違えた問題はないよ。テストに挑戦してみよう！";$("wrongRetry").disabled=!ids.length;$("wrongList").innerHTML=ids.map(id=>{const p=poems.find(x=>x[0]===id);return p?'<div class="resultrow"><b>第'+p[0]+'番</b>　'+p[1]+'<br><span class="small">作者：'+p[2]+'</span></div>':""}).join("")}
 function begin(list){if(!list.length){alert("出題できる問題がありません。");return}current=list;index=0;wrong=[];answers=[];show("quizScreen");$("playerName").textContent=(profile?.name||"あなた")+" さん";renderQuestion()}
 $("beginTest").onclick=()=>{const from=+$("from").value,to=+$("to").value;if(!Number.isInteger(from)||!Number.isInteger(to)||from<1||to>100||from>to){alert("範囲は1〜100で、はじめの番号をおわり以下にしてね。");return}settings={from,to,direction:$("direction").value,answerMode:$("answerMode").value,count:$("count").value,order:$("order").value};let list=poems.filter(p=>p[0]>=from&&p[0]<=to);list=settings.order==="random"?shuffle(list):list;if(settings.count!=="all")list=list.slice(0,Number(settings.count));begin(list)};
@@ -61,7 +139,7 @@ function recordAnswer(value,ok){const p=current[index],correct=settings.directio
 $("submitTyped").onclick=submitTyped;
 $("typedAnswer").addEventListener("keydown",e=>{if(e.key==="Enter")submitTyped()});
 $("next").onclick=()=>{if(index<current.length-1){index++;$("submitTyped").disabled=false;$("typedAnswer").disabled=false;renderQuestion()}else finish()};
-function finish(){show("results");const score=answers.filter(a=>a.ok).length;progress.total+=answers.length;progress.correct+=score;progress.tests+=1;progress.lastTest=new Date().toLocaleString("ja-JP");saveProgress();broadcastProgress();$("score").textContent=score+" / "+answers.length+" 問正解";$("resultMessage").textContent=score===answers.length?"全問正解！お見事！":"間違えた問題は"+wrong.length+"問。あとから復習できるよ。";$("retryWrong").disabled=!wrong.length;const done=current.map(p=>p[0]);saveWrong([...getWrong().filter(id=>!done.includes(id)),...wrong]);$("reviewList").innerHTML="";answers.forEach(({p,value,correct,ok})=>{const d=document.createElement("div");d.className="resultrow";d.innerHTML="<b>第"+p[0]+"番</b>　"+(ok?"正解":"不正解")+"<br><span class='small'>あなたの答え："+value+" ／ 正解："+correct+"</span>";$("reviewList").appendChild(d)})}
+function finish(){show("results");const score=answers.filter(a=>a.ok).length;progress.total+=answers.length;progress.correct+=score;progress.tests+=1;progress.lastTest=new Date().toLocaleString("ja-JP");saveProgress();broadcastProgress();progress.total+=answers.length;progress.correct+=score;progress.tests+=1;progress.lastTest=new Date().toLocaleString("ja-JP");saveProgress();broadcastProgress();$("score").textContent=score+" / "+answers.length+" 問正解";$("resultMessage").textContent=score===answers.length?"全問正解！お見事！":"間違えた問題は"+wrong.length+"問。あとから復習できるよ。";$("retryWrong").disabled=!wrong.length;const done=current.map(p=>p[0]);saveWrong([...getWrong().filter(id=>!done.includes(id)),...wrong]);$("reviewList").innerHTML="";answers.forEach(({p,value,correct,ok})=>{const d=document.createElement("div");d.className="resultrow";d.innerHTML="<b>第"+p[0]+"番</b>　"+(ok?"正解":"不正解")+"<br><span class='small'>あなたの答え："+value+" ／ 正解："+correct+"</span>";$("reviewList").appendChild(d)})}
 $("retryWrong").onclick=()=>begin(poems.filter(p=>wrong.includes(p[0])));
 $("wrongRetry").onclick=()=>{const ids=getWrong();settings={...settings,direction:"poem-author",answerMode:"choice"};begin(poems.filter(p=>ids.includes(p[0])).sort((a,b)=>a[0]-b[0]))};
 $("resultsHome").onclick=showHome;

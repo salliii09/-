@@ -567,6 +567,12 @@ const saved=localStorage.getItem(profileKey);if(saved){try{profile=JSON.parse(sa
         return;
       }
       await restoreProfileFromAccount();
+      try {
+        const savedFriendCode=localStorage.getItem("hyakunin-friend-code-v1");
+        if(savedFriendCode) await window.hyakuninSocial.registerFriendCode(savedFriendCode);
+        const oldFriends=JSON.parse(localStorage.getItem("hyakunin-friends-v1")||"[]");
+        await window.hyakuninSocial.syncLegacyFriends(oldFriends);
+      } catch (_) {}
       try { if (window.hyakuninCurrentProgress) await window.hyakuninPublishProgress(window.hyakuninCurrentProgress()); } catch (_) {}
       document.querySelectorAll("main > section.panel").forEach(el => el.classList.add("hidden"));
       const localProfile = localStorage.getItem("hyakunin-profile-v2");

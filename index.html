@@ -67,7 +67,7 @@ function setupFriendConnection(c,initiated){
  c.on("close",()=>{friendConnections.delete(c.peer);const r=friendRecords.find(x=>"hyakunin-friend-"+x.code.toLowerCase()===c.peer);if(r){r.online=false;saveFriends()}renderFriends()});
 }
 function connectSavedFriends(){
- friendRecords.forEach(r=>{const id="hyakunin-friend-"+r.code.toLowerCase();if(friendCode<r.code&&!friendConnections.has(id)){const c=friendPeer.connect(id,{reliable:true});setupFriendConnection(c)}});
+ friendRecords.forEach(r=>{const id="hyakunin-friend-"+r.code.toLowerCase();if(friendCode<r.code&&!friendConnections.has(id)){const c=friendPeer.connect(id,{reliable:true});setupFriendConnection(c,true)}});
 }
 function handleFriendData(c,d){
  if(!d)return;

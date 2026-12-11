@@ -31,6 +31,16 @@ For an initial friends-only prototype, use authenticated access (anonymous users
             ".write": "auth != null && (auth.uid === $uid || auth.uid === data.parent().parent().child('host').val())"
           }
         },
+        "game": {
+          "answered": {
+            "$uid": {
+              ".write": "auth != null && auth.uid === $uid && !data.exists()"
+            }
+          },
+          "winner": {
+            ".write": "auth != null && !data.exists() && newData.val() === auth.uid"
+          }
+        },
         "messages": {
           "$messageId": {
             ".write": "auth != null && newData.child('uid').val() === auth.uid && newData.child('text').isString() && newData.child('text').val().length <= 180"

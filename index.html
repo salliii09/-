@@ -317,6 +317,25 @@ const saved=localStorage.getItem(profileKey);if(saved){try{profile=JSON.parse(sa
     return false;
   }
 
+  async function restoreProfileFromAccount() {
+    if (localStorage.getItem("hyakunin-profile-v2")) return true;
+    if (!signedInUser) return false;
+    try {
+      const { data, error } = await accountClient
+        .from("profiles")
+        .select("username,display_name,avatar_url")
+        .eq("id", signedInUser.id)
+        .maybeSingle();
+      if (error || !data) return false;
+      const name = (data.display_name || data.username || "ユーザー").trim();
+      const profile = { name, avatar: data.avatar_url || "" };
+      localStorage.setItem("hyakunin-profile-v2", JSON.stringify(profile));
+      return true;
+    } catch (_error) {
+      return false;
+    }
+  }
+
   async function accountAction(action) {
     const username = $a("accountUsername").value.trim();
     const password = $a("accountPassword").value;
@@ -344,6 +363,7 @@ const saved=localStorage.getItem(profileKey);if(saved){try{profile=JSON.parse(sa
       signedInUser = result.user;
       if (action === "register") await pushCloud();
       else await pullCloudOrImportLocal();
+      await restoreProfileFromAccount();
       status.textContent = "ログインできたよ！";
       location.reload();
     } catch (error) {
@@ -377,6 +397,7 @@ const saved=localStorage.getItem(profileKey);if(saved){try{profile=JSON.parse(sa
         location.reload();
         return;
       }
+      await restoreProfileFromAccount();
       if (!localStorage.getItem("hyakunin-profile-v2")) {
         document.querySelectorAll("main > section.panel").forEach(el => el.classList.add("hidden"));
         $a("profileScreen").classList.remove("hidden");

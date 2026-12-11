@@ -57,12 +57,12 @@ function ensureFriendPeer(){
  if(!friendCode){friendCode=localStorage.getItem("hyakunin-friend-code-v1")||Math.random().toString(36).slice(2,10).toUpperCase();localStorage.setItem("hyakunin-friend-code-v1",friendCode)}
  friendPeer=new Peer("hyakunin-friend-"+friendCode.toLowerCase());
  friendPeer.on("open",()=>{$("friendConnectStatus").textContent="オンラインだよ。友達コードを交換して接続できるよ。";connectSavedFriends()});
- friendPeer.on("connection",c=>setupFriendConnection(c));
+ friendPeer.on("connection",c=>setupFriendConnection(c,false));
  friendPeer.on("error",e=>{$("friendConnectStatus").textContent=e.type==="unavailable-id"?"この友達コードは別の端末で使用中だよ。":"通信エラー："+(e.type||"不明")+"。相手もページを開いているか確認してね。"});
 }
-function setupFriendConnection(c){
+function setupFriendConnection(c,initiated){
  friendConnections.set(c.peer,c);
- c.on("open",()=>c.send({type:"hello",code:friendCode,name:profile?.name||"ユーザー",progress:progressSnapshot()}));
+ if(initiated)c.on("open",()=>c.send({type:"hello",code:friendCode,name:profile?.name||"ユーザー",progress:progressSnapshot()}));
  c.on("data",d=>handleFriendData(c,d));
  c.on("close",()=>{friendConnections.delete(c.peer);const r=friendRecords.find(x=>"hyakunin-friend-"+x.code.toLowerCase()===c.peer);if(r){r.online=false;saveFriends()}renderFriends()});
 }
@@ -115,7 +115,7 @@ $("connectFriend").onclick=()=>{
  if(code===friendCode){$("friendConnectStatus").textContent="自分自身は追加できないよ。";return}
  if(friendRecords.some(x=>x.code===code)){$("friendConnectStatus").textContent="この友達はすでに追加済みだよ。";return}
  ensureFriendPeer();if(!friendPeer)return;
- const c=friendPeer.connect("hyakunin-friend-"+code.toLowerCase(),{reliable:true});setupFriendConnection(c);
+ const c=friendPeer.connect("hyakunin-friend-"+code.toLowerCase(),{reliable:true});setupFriendConnection(c,true);
  c.on("open",()=>{$("friendConnectStatus").textContent="リクエストを送信したよ。相手が「追加する」を押すと友達になるよ。"});
  c.on("error",()=>{$("friendConnectStatus").textContent="接続できなかったよ。相手もFRIENDを開いているか、コードが正しいか確認してね。"});
 };

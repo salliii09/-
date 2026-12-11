@@ -20,7 +20,7 @@
 <p class="muted small">初回登録時、この端末に保存されている学習記録・友達情報・チャットをアカウントへ引き継ぐよ。</p>
 </section>
 <section class="panel hidden" id="profileScreen"><h2>プロフィールを作成</h2><p class="muted">まずは名前とアイコンを決めよう。保存するとメニューに進めるよ。</p><div class="profile"><img id="avatarPreview" class="avatar" alt="プロフィール画像" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%23eadfc9'/%3E%3Ctext x='50' y='63' font-size='48' text-anchor='middle' fill='%23963f37'%3E花%3C/text%3E%3C/svg%3E"><div class="fields"><label for="nickname">名前</label><input id="nickname" type="text" maxlength="16" placeholder="好きな名前を入力"><label for="avatarFile">アイコン画像（任意）</label><input id="avatarFile" type="file" accept="image/*"></div></div><div class="actions"><button id="saveProfile">保存</button></div><p class="muted small" id="profileStatus"></p></section>
-<section class="panel hidden" id="homeScreen"><h2 id="welcome"></h2><div class="menu-grid">
+<section class="panel hidden" id="homeScreen"><h2 id="welcome"></h2><button id="homeProfileButton" class="secondary" style="display:flex;align-items:center;gap:12px;width:100%;text-align:left;margin:10px 0 18px"><img id="homeAvatar" class="avatar" alt="自分のプロフィール画像" style="width:58px;height:58px"><span><b id="homeProfileName">自分のプロフィールを見る</b><span class="small" style="display:block">アイコン・フォロワー・学習状況</span></span></button><div class="menu-grid">
 <button class="menu-btn primary" id="battleBtn">⚡ 友達とバトル<span>みんなで早押し対戦</span></button>
 <button class="menu-btn" id="testBtn">📖 テスト<span>範囲や出題方法を設定</span></button>
 <button class="menu-btn" id="wrongBtn">↻ 間違えた問題<span>苦手な歌をもう一度</span></button>
@@ -29,10 +29,11 @@
 <button class="menu-btn" id="myProgressBtn">📊 自分の進歩状況<span>正解率や学習した問題数を見る</span></button>
 <button class="menu-btn" id="flashcardBtn">🗂 単語帳<span>範囲を選んで作者と和歌を暗記</span></button>
 </div><div class="actions"><button class="secondary" id="editProfile">プロフィールを変更</button><button class="secondary" id="accountLogout">ログアウト</button></div><p class="muted small" id="cloudStatus">学習記録はアカウントに同期されるよ。</p></section>
+<section class="panel hidden" id="publicProfileScreen"><div class="profile" style="align-items:center"><img id="publicAvatar" class="avatar" alt="プロフィール画像"><div class="fields"><h2 id="publicName" style="margin:0"></h2><p id="publicUsername" class="muted small"></p></div></div><div class="menu-grid"><div class="resultrow"><b id="publicTotal">0問</b><div class="muted small">回答した問題</div></div><div class="resultrow"><b id="publicAccuracy">0%</b><div class="muted small">正解率</div></div><div class="resultrow"><b id="publicTests">0回</b><div class="muted small">テスト回数</div></div><div class="resultrow"><b id="publicCorrect">0問</b><div class="muted small">正解した問題</div></div></div><p class="muted small" id="publicLastStudy">学習記録はまだ公開されていないよ。</p><div class="actions"><button id="profileFollowButton">フォロー</button></div><div class="actions"><button class="secondary" id="showFollowersButton">フォロワー 0</button><button class="secondary" id="showFollowingButton">フォロー中 0</button></div><div id="publicPeopleList" class="muted small"></div><div class="actions"><button class="secondary" id="publicProfileBack">戻る</button></div></section>
 <section class="panel hidden" id="settingsScreen"><h2>テスト設定</h2><div class="row"><div><label for="from">出題範囲・はじめ</label><input id="from" type="number" min="1" max="100" value="1"></div><div><label for="to">出題範囲・おわり</label><input id="to" type="number" min="1" max="100" value="100"></div></div><label for="direction">出題方向</label><select id="direction"><option value="poem-author">和歌から作者を答える</option><option value="author-poem">作者から和歌を答える</option></select><label for="answerMode">回答方法</label><select id="answerMode"><option value="choice">選択式</option><option value="type">自分でタイプする</option></select><div class="row"><div><label for="count">問題数</label><select id="count"><option value="10">10問</option><option value="20">20問</option><option value="30">30問</option><option value="50">50問</option><option value="100">100問</option><option value="all">範囲内すべて</option></select></div><div><label for="order">出題順</label><select id="order"><option value="random">ランダム</option><option value="order">番号順</option></select></div></div><div class="actions"><button id="beginTest">この設定でテスト開始</button><button class="secondary" id="settingsBack">戻る</button></div></section>
 <section class="panel hidden" id="quizScreen"><div class="qmeta"><span id="playerName"></span><span id="counter"></span></div><div class="progress"><span id="bar"></span></div><div class="poem" id="question"></div><div class="muted" id="questionHint" style="text-align:center;margin-bottom:14px"></div><div class="choices" id="choices"></div><div id="typeArea" class="hidden"><input id="typedAnswer" type="text" placeholder="答えを入力"><div class="actions"><button id="submitTyped">回答する</button></div></div><div id="feedback" class="muted" style="text-align:center;margin-top:14px;min-height:24px"></div><div class="actions" style="justify-content:space-between"><button class="secondary" id="quit">やめる</button><button id="next" disabled>次の問題へ</button></div></section>
 <section class="panel hidden" id="results"><h2>テスト結果</h2><div id="score" style="font-size:30px;text-align:center;margin:12px"></div><p id="resultMessage" class="muted" style="text-align:center"></p><div class="actions"><button id="retryWrong">間違えた問題だけ再挑戦</button><button class="secondary" id="resultsHome">メニューへ戻る</button></div><h2 style="margin-top:24px">答え合わせ</h2><div id="reviewList"></div></section>
-<section class="panel hidden" id="friendScreen"><h2>FRIEND</h2><p class="muted">友達との接続も、友達の学習の進み具合も、ここでまとめて確認できるよ。</p><div class="menu-grid"><button class="menu-btn" id="friendConnectTab">🔗 友達と接続<span>友達コードでつながる・友達を追加</span></button><button class="menu-btn" id="friendProgressTab">🏅 友達の進歩状況<span>友達の正解率や学習状況を見る</span></button></div><div id="friendConnectArea" class="hidden"><h2 style="margin-top:22px">友達と接続</h2><label for="friendCode">友達コード</label><input id="friendCode" type="text" placeholder="友達から教えてもらったコード"><div class="actions"><button id="connectFriend">コードで接続</button><button class="secondary" id="showMyCode">自分の友達コード</button><button class="secondary" id="shareProfile">プロフィール招待リンクをコピー</button></div><p class="muted small" id="friendConnectStatus">自分のコードを友達に教えて、友達のコードを入力して追加しよう。接続するときはお互いにこのページを開いてね。</p><div id="myFriendCode" class="hidden"></div><h2 style="margin-top:20px">友達リクエスト</h2><div id="friendRequests" class="muted small">リクエストはありません。</div><h2 style="margin-top:20px">友達リスト</h2><div id="friendsList" class="muted small">まだ友達はいません。</div></div><div id="friendProgressArea" class="hidden"><h2 style="margin-top:22px">友達の進歩状況</h2><p class="muted">友達がこのページを開いている間に学習状況を同期するよ。</p><div id="friendProgressList" class="muted small">友達を追加すると、ここに学習状況が表示されるよ。</div></div><div class="actions"><button class="secondary" id="friendBack">メニューへ戻る</button></div></section>
+<section class="panel hidden" id="friendScreen"><h2>FRIEND</h2><p class="muted">ユーザーを検索してプロフィールを見たり、フォローしたりできるよ。</p><div class="row"><input id="userSearchInput" type="search" maxlength="32" placeholder="ユーザー名・表示名で検索"><button id="userSearchButton">検索</button></div><div id="userSearchResults" class="muted small" aria-live="polite"></div><div class="menu-grid"><button class="menu-btn" id="friendConnectTab">🔗 友達と接続<span>友達コードでつながる・友達を追加</span></button><button class="menu-btn" id="friendProgressTab">🏅 友達の進歩状況<span>友達の正解率や学習状況を見る</span></button></div><div id="friendConnectArea" class="hidden"><h2 style="margin-top:22px">友達と接続</h2><label for="friendCode">友達コード</label><input id="friendCode" type="text" placeholder="友達から教えてもらったコード"><div class="actions"><button id="connectFriend">コードで接続</button><button class="secondary" id="showMyCode">自分の友達コード</button><button class="secondary" id="shareProfile">プロフィール招待リンクをコピー</button></div><p class="muted small" id="friendConnectStatus">自分のコードを友達に教えて、友達のコードを入力して追加しよう。接続するときはお互いにこのページを開いてね。</p><div id="myFriendCode" class="hidden"></div><h2 style="margin-top:20px">友達リクエスト</h2><div id="friendRequests" class="muted small">リクエストはありません。</div><h2 style="margin-top:20px">友達リスト</h2><div id="friendsList" class="muted small">まだ友達はいません。</div></div><div id="friendProgressArea" class="hidden"><h2 style="margin-top:22px">友達の進歩状況</h2><p class="muted">友達がこのページを開いている間に学習状況を同期するよ。</p><div id="friendProgressList" class="muted small">友達を追加すると、ここに学習状況が表示されるよ。</div></div><div class="actions"><button class="secondary" id="friendBack">メニューへ戻る</button></div></section>
 <section class="panel hidden" id="progressScreen"><h2>友達の進歩状況</h2><p class="muted">友達と接続すると、ここでお互いの学習状況を見られるようにしていくよ。今はバトル用ルームへの接続が使えるよ。</p><div class="actions"><button id="progressConnect">友達と接続する</button><button class="secondary" id="progressBack">メニューへ戻る</button></div></section>
 <section class="panel hidden" id="myProgressScreen"><h2>自分の進歩状況</h2><div class="menu-grid"><div class="resultrow"><b id="myTotal">0問</b><div class="muted small">回答した問題</div></div><div class="resultrow"><b id="myAccuracy">0%</b><div class="muted small">正解率</div></div><div class="resultrow"><b id="myTests">0回</b><div class="muted small">テスト回数</div></div><div class="resultrow"><b id="myCorrect">0問</b><div class="muted small">正解した問題</div></div></div><p class="muted" id="myLastTest">まだテスト記録がないよ。</p><p class="muted" id="myWeak">間違えた問題：0問</p><div class="actions"><button class="secondary" id="myProgressBack">メニューへ戻る</button></div></section>
 <section class="panel hidden" id="flashcardSettings"><h2>単語帳の設定</h2><p class="muted">覚えたい百人一首の範囲と、カードの表に表示する内容を選んでね。</p><div class="row"><div><label for="cardFrom">範囲・はじめ</label><input id="cardFrom" type="number" min="1" max="100" value="1"></div><div><label for="cardTo">範囲・おわり</label><input id="cardTo" type="number" min="1" max="100" value="100"></div></div><label for="cardFront">カードの表</label><select id="cardFront"><option value="poem">和歌を表にする（裏は作者）</option><option value="author">作者を表にする（裏は和歌）</option></select><div class="actions"><button id="startCards">単語帳を始める</button><button class="secondary" id="flashSettingsBack">戻る</button></div></section>
@@ -46,28 +47,73 @@ const poems=[
 const lowerVerses={"1":"わが衣手は 露にぬれつつ","2":"衣ほすてふ 天の香具山","3":"ながながし夜を ひとりかも寝む","4":"富士の高嶺に 雪は降りつつ","5":"声きく時ぞ 秋は悲しき","6":"白きを見れば 夜ぞふけにける","7":"三笠の山に 出でし月かも","8":"世をうぢ山と 人はいふなり","9":"わが身世にふる ながめせしまに","10":"知るも知らぬも 逢坂の関","11":"人には告げよ あまの釣舟","12":"をとめの姿 しばしとどめむ","13":"恋ぞつもりて 淵となりぬる","14":"乱れそめにし われならなくに","15":"わが衣手に 雪は降りつつ","16":"まつとし聞かば 今帰り来む","17":"からくれなゐに 水くくるとは","18":"夢の通ひ路 人目よくらむ","19":"逢はでこの世を 過ぐしてよとや","20":"みをつくしても 逢はむとぞ思ふ","21":"有明の月を 待ち出でつるかな","22":"むべ山風を 嵐といふらむ","23":"わが身一つの 秋にはあらねど","24":"紅葉の錦 神のまにまに","25":"人に知られで くるよしもがな","26":"今ひとたびの みゆき待たなむ","27":"いつ見きとてか 恋しかるらむ","28":"人目も草も かれぬと思へば","29":"置きまどはせる 白菊の花","30":"暁ばかり 憂きものはなし","31":"吉野の里に 降れる白雪","32":"流れもあへぬ 紅葉なりけり","33":"しづ心なく 花の散るらむ","34":"松も昔の 友ならなくに","35":"花ぞ昔の 香ににほひける","36":"雲のいづこに 月宿るらむ","37":"つらぬきとめぬ 玉ぞ散りける","38":"人の命の 惜しくもあるかな","39":"あまりてなどか 人の恋しき","40":"ものや思ふと 人の問ふまで","41":"人知れずこそ 思ひそめしか","42":"末の松山 波越さじとは","43":"昔はものを 思はざりけり","44":"人をも身をも 恨みざらまし","45":"身のいたづらに なりぬべきかな","46":"ゆくへも知らぬ 恋の道かな","47":"人こそ見えね 秋は来にけり","48":"くだけてものを 思ふころかな","49":"昼は消えつつ ものをこそ思へ","50":"長くもがなと 思ひけるかな","51":"さしも知らじな 燃ゆる思ひを","52":"なほ恨めしき 朝ぼらけかな","53":"いかに久しき ものとかは知る","54":"今日を限りの 命ともがな","55":"名こそ流れて なほ聞こえけれ","56":"今ひとたびの 逢ふこともがな","57":"雲隠れにし 夜半の月かな","58":"いでそよ人を 忘れやはする","59":"かたぶくまでの 月を見しかな","60":"まだふみもみず 天の橋立","61":"けふ九重に にほひぬるかな","62":"よに逢坂の 関はゆるさじ","63":"人づてならで 言ふよしもがな","64":"あらはれわたる 瀬々の網代木","65":"恋に朽ちなむ 名こそ惜しけれ","66":"花よりほかに 知る人もなし","67":"かひなく立たむ 名こそ惜しけれ","68":"恋しかるべき 夜半の月かな","69":"竜田の川の 錦なりけり","70":"いづこも同じ 秋の夕暮れ","71":"芦のまろやに 秋風ぞ吹く","72":"かけじや袖の ぬれもこそすれ","73":"外山の霞 立たずもあらなむ","74":"はげしかれとは 祈らぬものを","75":"あはれ今年の 秋もいぬめり","76":"雲居にまがふ 沖つ白波","77":"われても末に 逢はむとぞ思ふ","78":"幾夜寝覚めぬ 須磨の関守","79":"もれ出づる月の 影のさやけさ","80":"乱れて今朝は ものをこそ思へ","81":"ただ有明の 月ぞ残れる","82":"憂きにたへぬは 涙なりけり","83":"山の奥にも 鹿ぞ鳴くなる","84":"憂しと見し世ぞ 今は恋しき","85":"閨のひまさへ つれなかりけり","86":"かこち顔なる わが涙かな","87":"霧立ちのぼる 秋の夕暮れ","88":"みをつくしてや 恋ひわたるべき","89":"忍ぶることの 弱りもぞする","90":"濡れにぞ濡れし 色は変はらず","91":"衣かたしき ひとりかも寝む","92":"人こそ知らね 乾く間もなし","93":"あまの小舟の 綱手かなしも","94":"ふるさと寒く 衣打つなり","95":"わがたつそまに 墨染の袖","96":"ふりゆくものは わが身なりけり","97":"焼くや藻塩の 身もこがれつつ","98":"みそぎぞ夏の しるしなりける","99":"世を思ふゆゑに もの思ふ身は","100":"なほあまりある 昔なりけり"};
 const $=id=>document.getElementById(id),profileKey="hyakunin-profile-v2",wrongKey="hyakunin-isshu-wrong-v1",progressKey="hyakunin-progress-v1",friendsKey="hyakunin-friends-v1";
 let profile=null,avatarData="",current=[],index=0,wrong=[],answers=[],cardList=[],cardIndex=0,cardFlipped=false,friendPeer=null,friendCode="",friendConnections=new Map(),pendingFriends=new Map(),friendRecords=loadFriends(),progress=loadProgress(),settings={from:1,to:100,direction:"poem-author",answerMode:"choice",count:10,order:"random"};
-const screens=["accountScreen","profileScreen","homeScreen","settingsScreen","quizScreen","results","friendScreen","wrongScreen","myProgressScreen","flashcardSettings","flashcardScreen","chatScreen"];
+const screens=["accountScreen","profileScreen","homeScreen","publicProfileScreen","settingsScreen","quizScreen","results","friendScreen","wrongScreen","myProgressScreen","flashcardSettings","flashcardScreen","chatScreen"];
 function show(id){screens.forEach(s=>$(s).classList.toggle("hidden",s!==id))}
 $("quickRefreshBtn").onclick=()=>{const u=new URL(location.href);u.searchParams.set("_refresh",Date.now());location.replace(u.toString())};
 function getWrong(){try{return JSON.parse(localStorage.getItem(wrongKey)||"[]")}catch(e){return []}}
 function loadFriends(){try{return JSON.parse(localStorage.getItem(friendsKey)||"[]")}catch(e){return []}}
 function saveFriends(){localStorage.setItem(friendsKey,JSON.stringify(friendRecords));window.hyakuninCloudSave?.()}
 function loadProgress(){try{return JSON.parse(localStorage.getItem(progressKey)||'{"total":0,"correct":0,"tests":0,"lastTest":null}')}catch(e){return {total:0,correct:0,tests:0,lastTest:null}}}
-function saveProgress(){localStorage.setItem(progressKey,JSON.stringify(progress));window.hyakuninCloudSave?.()}
+function saveProgress(){localStorage.setItem(progressKey,JSON.stringify(progress));window.hyakuninCloudSave?.();window.hyakuninPublishProgress?.(progressSnapshot()).catch?.(()=>{})}
 function progressSnapshot(){return {total:progress.total,correct:progress.correct,tests:progress.tests,accuracy:progress.total?Math.round(progress.correct/progress.total*100):0,lastTest:progress.lastTest,name:profile?.name||"ユーザー",updatedAt:Date.now()}}
+window.hyakuninCurrentProgress=progressSnapshot;
 function saveWrong(ids){localStorage.setItem(wrongKey,JSON.stringify([...new Set(ids)]));window.hyakuninCloudSave?.()}
 function shuffle(a){return [...a].sort(()=>Math.random()-.5)}
 function updateProfilePreview(){if(avatarData)$("avatarPreview").src=avatarData}
 $("avatarFile").onchange=e=>{const file=e.target.files[0];if(!file)return;if(!file.type.startsWith("image/")){$("profileStatus").textContent="画像ファイルを選んでね。";return}const reader=new FileReader();reader.onload=()=>{const img=new Image();img.onload=()=>{const max=512,scale=Math.min(1,max/Math.max(img.width,img.height)),canvas=document.createElement("canvas");canvas.width=Math.max(1,Math.round(img.width*scale));canvas.height=Math.max(1,Math.round(img.height*scale));canvas.getContext("2d").drawImage(img,0,0,canvas.width,canvas.height);avatarData=canvas.toDataURL("image/jpeg",0.82);updateProfilePreview();$("profileStatus").textContent="画像を読み込んだよ。保存を押してね。"};img.onerror=()=>{$("profileStatus").textContent="画像を読み込めなかったよ。別の画像を試してね。"};img.src=reader.result};reader.onerror=()=>{$("profileStatus").textContent="画像の読み込みに失敗したよ。"};reader.readAsDataURL(file)};
-function showHome(){ $("welcome").textContent="こんにちは、"+(profile?.name||"あなた")+" さん";show("homeScreen")}
-$("saveProfile").addEventListener("click",async()=>{const name=$("nickname").value.trim();if(!name){$("profileStatus").textContent="名前を入力してね。";$("nickname").focus();return}const btn=$("saveProfile");btn.disabled=true;profile={name,avatar:avatarData||profile?.avatar||""};try{localStorage.setItem(profileKey,JSON.stringify(profile));$("welcome").textContent="こんにちは、"+name+" さん";showHome();$("profileStatus").textContent="プロフィールを保存したよ。";if(window.hyakuninSaveProfileCloud){const ok=await window.hyakuninSaveProfileCloud(profile);if(!ok)$("cloudStatus").textContent="プロフィールはこの端末に保存済み。クラウド同期は再試行が必要だよ。"}window.hyakuninCloudSave?.()}catch(err){$("profileStatus").textContent="保存できなかったよ。保存に失敗したので、もう一度試してね。"}finally{btn.disabled=false}});
+function renderHomeProfile(){const img=$("homeAvatar");if(img)img.src=profile?.avatar||"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%23eadfc9'/%3E%3Ctext x='50' y='63' font-size='48' text-anchor='middle' fill='%23963f37'%3E花%3C/text%3E%3C/svg%3E";$("homeProfileName").textContent=profile?.name||"自分のプロフィールを見る"}
+function showHome(){ $("welcome").textContent="こんにちは、"+(profile?.name||"あなた")+" さん";renderHomeProfile();show("homeScreen")}
+$("saveProfile").addEventListener("click",async()=>{const name=$("nickname").value.trim();if(!name){$("profileStatus").textContent="名前を入力してね。";$("nickname").focus();return}const btn=$("saveProfile");btn.disabled=true;profile={name,avatar:avatarData||profile?.avatar||""};try{localStorage.setItem(profileKey,JSON.stringify(profile));$("welcome").textContent="こんにちは、"+name+" さん";showHome();$("profileStatus").textContent="プロフィールを保存したよ。";if(window.hyakuninSaveProfileCloud){const ok=await window.hyakuninSaveProfileCloud(profile);if(!ok)$("cloudStatus").textContent="プロフィールはこの端末に保存済み。クラウド同期は再試行が必要だよ。"}window.hyakuninPublishProgress?.(progressSnapshot()).catch?.(()=>{});window.hyakuninCloudSave?.()}catch(err){$("profileStatus").textContent="保存できなかったよ。保存に失敗したので、もう一度試してね。"}finally{btn.disabled=false}});
 $("editProfile").onclick=()=>{ $("nickname").value=profile?.name||"";avatarData=profile?.avatar||"";if(avatarData)updateProfilePreview();show("profileScreen")};
+$("homeProfileButton").onclick=()=>openPublicProfile("me");
+$("publicProfileBack").onclick=showHome;
+$("profileFollowButton").onclick=async()=>{if(!currentPublicProfile)return;try{if(currentPublicProfile.isFollowing){await window.hyakuninSocial.unfollow(currentPublicProfile.id)}else{await window.hyakuninSocial.follow(currentPublicProfile.id)}await openPublicProfile(currentPublicProfile.id)}catch(e){$("publicLastStudy").textContent="フォローを更新できなかったよ。ログイン状態を確認してね。"}};
+$("showFollowersButton").onclick=()=>renderPublicPeople("followers");
+$("showFollowingButton").onclick=()=>renderPublicPeople("following");
+$("userSearchButton").onclick=searchPublicUsers;
+$("userSearchInput").addEventListener("keydown",e=>{if(e.key==="Enter")searchPublicUsers()});
 $("testBtn").onclick=()=>show("settingsScreen");
 $("battleBtn").onclick=()=>location.href="./battle.html";
 $("friendBtn").onclick=()=>show("friendScreen");
 
 $("myProgressBtn").onclick=()=>{renderMyProgress();show("myProgressScreen")};
 $("myProgressBack").onclick=showHome;
+let currentPublicProfile=null;
+async function openPublicProfile(userId){
+ show("publicProfileScreen");
+ $("publicName").textContent="読み込み中…";$("publicPeopleList").textContent="";
+ try{
+  const data=await window.hyakuninSocial.getProfile(userId==="me"?null:userId);
+  currentPublicProfile=data;
+  $("publicAvatar").src=data.avatar_url||"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%23eadfc9'/%3E%3Ctext x='50' y='63' font-size='48' text-anchor='middle' fill='%23963f37'%3E花%3C/text%3E%3C/svg%3E";
+  $("publicName").textContent=data.display_name||data.username||"ユーザー";
+  $("publicUsername").textContent=data.username?"@"+data.username:"";
+  const p=data.stats||{};
+  $("publicTotal").textContent=(p.total||0)+"問";$("publicAccuracy").textContent=(p.accuracy||0)+"%";$("publicTests").textContent=(p.tests||0)+"回";$("publicCorrect").textContent=(p.correct||0)+"問";
+  $("publicLastStudy").textContent=p.lastTest?"最終学習："+p.lastTest:"学習記録はまだ公開されていないよ。";
+  $("showFollowersButton").textContent="フォロワー "+data.followersCount;
+  $("showFollowingButton").textContent="フォロー中 "+data.followingCount;
+  $("profileFollowButton").classList.toggle("hidden",data.isMe);
+  $("profileFollowButton").textContent=data.isFollowing?"フォロー中（解除）":"フォロー";
+  $("publicPeopleList").textContent=data.isMe?"これはあなたのプロフィールだよ。":(data.isFollowing?"フォロー中だよ。":"");
+ }catch(e){$("publicName").textContent="プロフィールを読み込めなかったよ";$("publicLastStudy").textContent="通信を確認して、もう一度開いてね。"}
+}
+async function renderPublicPeople(kind){
+ if(!currentPublicProfile)return;
+ const box=$("publicPeopleList");box.textContent="読み込み中…";
+ try{const list=await window.hyakuninSocial.getPeople(currentPublicProfile.id,kind);box.innerHTML="";
+  if(!list.length){box.textContent=kind==="followers"?"フォロワーはまだいないよ。":"まだ誰もフォローしていないよ。";return}
+  list.forEach(u=>{const row=document.createElement("div");row.className="resultrow";const b=document.createElement("button");b.className="secondary";b.style.width="100%";b.style.textAlign="left";b.textContent=(u.display_name||u.username||"ユーザー")+"  @"+(u.username||"");b.onclick=()=>openPublicProfile(u.id);row.append(b);box.append(row)})
+ }catch(e){box.textContent="一覧を読み込めなかったよ。"}
+}
+async function searchPublicUsers(){
+ const term=$("userSearchInput").value.trim(),box=$("userSearchResults");if(!term){box.textContent="ユーザー名か表示名を入力してね。";return}
+ box.textContent="検索中…";
+ try{const list=await window.hyakuninSocial.searchUsers(term);box.innerHTML="";
+  if(!list.length){box.textContent="見つからなかったよ。";return}
+  list.forEach(u=>{const row=document.createElement("div");row.className="resultrow";const img=document.createElement("img");img.className="avatar";img.style.width="42px";img.style.height="42px";img.src=u.avatar_url||"";img.alt="";const label=document.createElement("span");label.textContent=(u.display_name||u.username||"ユーザー")+"  @"+(u.username||"");const b=document.createElement("button");b.className="secondary";b.textContent="プロフィール";b.onclick=()=>openPublicProfile(u.id);row.append(img,label,b);box.append(row)})
+ }catch(e){box.textContent="検索できなかったよ。ログイン状態を確認してね。"}
+}
 function renderMyProgress(){
  const p=progressSnapshot();
  $("myTotal").textContent=p.total+"問";$("myAccuracy").textContent=p.accuracy+"%";$("myTests").textContent=p.tests+"回";$("myCorrect").textContent=p.correct+"問";
@@ -287,6 +333,69 @@ const saved=localStorage.getItem(profileKey);if(saved){try{profile=JSON.parse(sa
     const status = $a("cloudStatus");
     if (status) status.textContent = "✓ 学習記録をクラウドに保存したよ。";
   }
+  window.hyakuninSocial = {
+    async searchUsers(term) {
+      if (!signedInUser) throw new Error("ログインが必要です");
+      const clean = String(term || "").trim().slice(0, 32);
+      if (!clean) return [];
+      const [byName, byUsername] = await Promise.all([
+        accountClient.from("profiles").select("id,username,display_name,avatar_url").ilike("display_name", "%" + clean + "%").limit(12),
+        accountClient.from("profiles").select("id,username,display_name,avatar_url").ilike("username", "%" + clean + "%").limit(12)
+      ]);
+      if (byName.error) throw byName.error;
+      if (byUsername.error) throw byUsername.error;
+      const map = new Map();
+      [...(byName.data || []), ...(byUsername.data || [])].forEach(x => map.set(x.id, x));
+      return [...map.values()].filter(x => x.id !== signedInUser.id).slice(0, 20);
+    },
+    async getProfile(userId) {
+      if (!signedInUser) throw new Error("ログインが必要です");
+      const targetId = userId || signedInUser.id;
+      const [{ data: p, error: pe }, { data: st }, { count: followers, error: fe }, { count: following, error: ge }, { data: mine, error: me }] = await Promise.all([
+        accountClient.from("profiles").select("id,username,display_name,avatar_url").eq("id", targetId).maybeSingle(),
+        accountClient.from("public_learning_stats").select("stats,updated_at").eq("user_id", targetId).maybeSingle(),
+        accountClient.from("user_follows").select("follower_id", { count: "exact", head: true }).eq("following_id", targetId),
+        accountClient.from("user_follows").select("following_id", { count: "exact", head: true }).eq("follower_id", targetId),
+        accountClient.from("user_follows").select("following_id").eq("follower_id", signedInUser.id).eq("following_id", targetId).maybeSingle()
+      ]);
+      if (pe || fe || ge || me) throw pe || fe || ge || me;
+      if (!p) throw new Error("プロフィールがありません");
+      return { ...p, stats: st?.stats || {}, followersCount: followers || 0, followingCount: following || 0, isFollowing: !!mine, isMe: targetId === signedInUser.id };
+    },
+    async follow(targetId) {
+      if (!signedInUser || targetId === signedInUser.id) return;
+      const { error } = await accountClient.from("user_follows").insert({ follower_id: signedInUser.id, following_id: targetId });
+      if (error && error.code !== "23505") throw error;
+    },
+    async unfollow(targetId) {
+      if (!signedInUser) throw new Error("ログインが必要です");
+      const { error } = await accountClient.from("user_follows").delete().eq("follower_id", signedInUser.id).eq("following_id", targetId);
+      if (error) throw error;
+    },
+    async getPeople(targetId, kind) {
+      if (!signedInUser) throw new Error("ログインが必要です");
+      const column = kind === "followers" ? "follower_id" : "following_id";
+      const match = kind === "followers" ? "following_id" : "follower_id";
+      const { data, error } = await accountClient.from("user_follows").select(column).eq(match, targetId).limit(100);
+      if (error) throw error;
+      const ids = (data || []).map(x => x[column]);
+      if (!ids.length) return [];
+      const { data: profiles, error: profileError } = await accountClient.from("profiles").select("id,username,display_name,avatar_url").in("id", ids);
+      if (profileError) throw profileError;
+      return profiles || [];
+    }
+  };
+  window.hyakuninPublishProgress = async (stats) => {
+    if (!signedInUser) return false;
+    const { error } = await accountClient.from("public_learning_stats").upsert({
+      user_id: signedInUser.id,
+      stats: { total: stats.total || 0, correct: stats.correct || 0, tests: stats.tests || 0, accuracy: stats.accuracy || 0, lastTest: stats.lastTest || null },
+      updated_at: new Date().toISOString()
+    }, { onConflict: "user_id" });
+    if (error) throw error;
+    return true;
+  };
+
   window.hyakuninSaveProfileCloud = async (profile) => {
     if (!signedInUser) return true;
     const { error } = await accountClient.from("profiles").upsert({ id: signedInUser.id, display_name: profile.name, avatar_url: profile.avatar || null }, { onConflict: "id" });
@@ -406,12 +515,15 @@ const saved=localStorage.getItem(profileKey);if(saved){try{profile=JSON.parse(sa
         return;
       }
       await restoreProfileFromAccount();
+      try { if (window.hyakuninCurrentProgress) await window.hyakuninPublishProgress(window.hyakuninCurrentProgress()); } catch (_) {}
       document.querySelectorAll("main > section.panel").forEach(el => el.classList.add("hidden"));
       const localProfile = localStorage.getItem("hyakunin-profile-v2");
       if (localProfile) {
         $a("homeScreen").classList.remove("hidden");
         const p = JSON.parse(localProfile);
         $a("welcome").textContent = "こんにちは、" + (p.name || "あなた") + " さん";
+        const homeAvatar=$a("homeAvatar");if(homeAvatar)homeAvatar.src=p.avatar||"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%23eadfc9'/%3E%3Ctext x='50' y='63' font-size='48' text-anchor='middle' fill='%23963f37'%3E花%3C/text%3E%3C/svg%3E";
+        const homeName=$a("homeProfileName");if(homeName)homeName.textContent=p.name||"自分のプロフィールを見る";
       } else {
         $a("profileScreen").classList.remove("hidden");
       }

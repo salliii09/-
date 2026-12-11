@@ -47,7 +47,7 @@
 <button class="menu-btn" id="flashcardBtn">🗂 単語帳<span>範囲を選んで作者と和歌を暗記</span></button>
 <button class="menu-btn" id="searchHubBtn">🔎 百人一首を調べる<span>作者の歴史・和歌の意味・時代背景を検索</span></button>
 </div><div class="actions"><button class="secondary" id="editProfile">プロフィールを変更</button><button class="secondary" id="accountLogout">ログアウト</button></div><p class="muted small" id="cloudStatus">学習記録はアカウントに同期されるよ。</p></section>
-<section class="panel hidden" id="searchHubScreen"><div class="search-shell"><div class="small" style="letter-spacing:.22em;color:#65e6f5">HYAKUNIN ISSHU / KNOWLEDGE SEARCH</div><h2 style="margin:8px 0">百人一首リサーチ</h2><p style="color:#b5dce9">作者の人物史、和歌の意味、言葉の背景を調べよう。</p><label for="researchCategory">調べたいテーマ</label><select id="researchCategory"><option value="作者の人物・生涯">作者の人物・生涯</option><option value="和歌の意味・現代語訳">和歌の意味・現代語訳</option><option value="和歌の背景・時代背景">和歌の背景・時代背景</option><option value="百人一首の歌の解説">百人一首の歌の解説</option></select><label for="researchQuery">検索ワード</label><input id="researchQuery" type="search" placeholder="例：紫式部・第9番・花の色は…"><div class="actions"><button id="researchSearchButton">Googleで検索する ↗</button><button class="secondary" id="researchBack">ホームへ戻る</button></div><p class="small" style="color:#a9d6e6">検索結果はGoogleで開くよ。知りたい言葉を入れて検索してね。</p><div class="small" style="color:#65e6f5;margin-top:18px">QUICK SEARCH</div><div class="menu-grid" style="margin-top:9px"><button class="menu-btn" data-research="小野小町 生涯 百人一首">小野小町<span>作者の生涯</span></button><button class="menu-btn" data-research="百人一首 和歌 現代語訳 意味">和歌の意味<span>現代語訳・解説</span></button><button class="menu-btn" data-research="百人一首 平安時代 背景">平安時代<span>時代背景</span></button><button class="menu-btn" data-research="百人一首 作者 一覧 人物">作者一覧<span>人物を調べる</span></button></div></div></section>
+<section class="panel hidden" id="searchHubScreen"><div class="search-shell"><div class="small" style="letter-spacing:.22em;color:#65e6f5">HYAKUNIN ISSHU / KNOWLEDGE BASE</div><h2 style="margin:8px 0">百人一首リサーチ</h2><p style="color:#b5dce9">サイト内のデータから、作者・和歌・下の句をまとめて検索できるよ。</p><label for="researchCategory">調べたいテーマ</label><select id="researchCategory"><option value="all">すべて</option><option value="author">作者の人物・生涯</option><option value="poem">和歌・現代語訳の手がかり</option><option value="background">時代・背景</option></select><label for="researchQuery">検索ワード</label><input id="researchQuery" type="search" placeholder="例：小野小町・第9番・花の色は…"><div class="actions"><button id="researchSearchButton">サイト内で検索</button><button class="secondary" id="researchBack">ホームへ戻る</button></div><div id="researchResults" aria-live="polite" style="margin-top:18px"></div><div class="small" style="color:#65e6f5;margin-top:18px">QUICK SEARCH</div><div class="menu-grid" style="margin-top:9px"><button class="menu-btn" data-research="小野小町">小野小町<span>作者を調べる</span></button><button class="menu-btn" data-research="花の色は">第9番<span>和歌を調べる</span></button><button class="menu-btn" data-research="平安時代">平安時代<span>時代背景</span></button><button class="menu-btn" data-research="作者">作者一覧<span>百人一首の作者</span></button></div></div></section>
 <section class="panel hidden" id="publicProfileScreen"><div class="profile" style="align-items:center"><img id="publicAvatar" class="avatar" alt="プロフィール画像"><div class="fields"><h2 id="publicName" style="margin:0"></h2><p id="publicUsername" class="muted small"></p></div></div><div class="menu-grid"><div class="resultrow"><b id="publicTotal">0問</b><div class="muted small">回答した問題</div></div><div class="resultrow"><b id="publicAccuracy">0%</b><div class="muted small">正解率</div></div><div class="resultrow"><b id="publicTests">0回</b><div class="muted small">テスト回数</div></div><div class="resultrow"><b id="publicCorrect">0問</b><div class="muted small">正解した問題</div></div></div><p class="muted small" id="publicLastStudy">学習記録はまだ公開されていないよ。</p><div class="actions"><button id="profileFollowButton">フォロー</button></div><div class="actions"><button class="secondary" id="showFollowersButton">フォロワー 0</button><button class="secondary" id="showFollowingButton">フォロー中 0</button></div><div id="publicPeopleList" class="muted small"></div><div class="actions"><button class="secondary" id="publicProfileBack">戻る</button></div></section>
 <section class="panel hidden" id="settingsScreen"><h2>テスト設定</h2><div class="row"><div><label for="from">出題範囲・はじめ</label><input id="from" type="number" min="1" max="100" value="1"></div><div><label for="to">出題範囲・おわり</label><input id="to" type="number" min="1" max="100" value="100"></div></div><label for="direction">出題方向</label><select id="direction"><option value="poem-author">和歌から作者を答える</option><option value="author-poem">作者から和歌を答える</option></select><label for="answerMode">回答方法</label><select id="answerMode"><option value="choice">選択式</option><option value="type">自分でタイプする</option></select><div class="row"><div><label for="count">問題数</label><select id="count"><option value="10">10問</option><option value="20">20問</option><option value="30">30問</option><option value="50">50問</option><option value="100">100問</option><option value="all">範囲内すべて</option></select></div><div><label for="order">出題順</label><select id="order"><option value="random">ランダム</option><option value="order">番号順</option></select></div></div><div class="actions"><button id="beginTest">この設定でテスト開始</button><button class="secondary" id="settingsBack">戻る</button></div></section>
 <section class="panel hidden" id="quizScreen"><div class="qmeta"><span id="playerName"></span><span id="counter"></span></div><div class="progress"><span id="bar"></span></div><div class="poem" id="question"></div><div class="muted" id="questionHint" style="text-align:center;margin-bottom:14px"></div><div class="choices" id="choices"></div><div id="typeArea" class="hidden"><input id="typedAnswer" type="text" placeholder="答えを入力"><div class="actions"><button id="submitTyped">回答する</button></div></div><div id="feedback" class="muted" style="text-align:center;margin-top:14px;min-height:24px"></div><div class="actions" style="justify-content:space-between"><button class="secondary" id="quit">やめる</button><button id="next" disabled>次の問題へ</button></div></section>
@@ -87,10 +87,47 @@ $("editProfile").onclick=()=>{ $("nickname").value=profile?.name||"";avatarData=
 $("homeProfileButton").onclick=()=>openPublicProfile("me");
 $("searchHubBtn").onclick=()=>show("searchHubScreen");
 $("researchBack").onclick=showHome;
-function openResearchSearch(term){const q=String(term||"").trim();if(!q){$("researchQuery").focus();return}const category=$("researchCategory").value;const url="https://www.google.com/search?q="+encodeURIComponent("百人一首 "+category+" "+q);window.open(url,"_blank","noopener,noreferrer")}
-$("researchSearchButton").onclick=()=>openResearchSearch($("researchQuery").value);
-$("researchQuery").addEventListener("keydown",e=>{if(e.key==="Enter")openResearchSearch($("researchQuery").value)});
-document.querySelectorAll("[data-research]").forEach(b=>b.addEventListener("click",()=>{const term=b.getAttribute("data-research");$("researchQuery").value=term;openResearchSearch(term)}));
+const authorNotes={
+"天智天皇":"第38代天皇。中大兄皇子として知られ、大化の改新に関わった人物。百人一首では秋の田の仮小屋を詠んだ歌が選ばれている。",
+"持統天皇":"第41代天皇。天智天皇の皇女で、律令国家の整備を進めた。春から夏への季節の移り変わりを詠んだ歌で知られる。",
+"柿本人麻呂":"飛鳥時代を代表する宮廷歌人。長歌・短歌に優れ、後世に歌聖として高く評価された。",
+"山部赤人":"奈良時代の宮廷歌人。自然や旅の風景を格調高く詠み、柿本人麻呂と並ぶ歌人とされる。",
+"小野小町":"平安時代前期の女流歌人。六歌仙の一人。恋や美しさ、時の移ろいを詠んだ歌で知られる。",
+"在原業平朝臣":"平安時代の貴族・歌人。六歌仙の一人で、『伊勢物語』の主人公のモデルともいわれる。",
+"紀貫之":"平安時代前期の歌人。『古今和歌集』の撰者の一人で、仮名序を書いたことでも知られる。",
+"清少納言":"平安時代中期の女房・作家。中宮定子に仕え、『枕草子』を著した。",
+"紫式部":"平安時代中期の女房・作家。『源氏物語』の作者として知られ、一条天皇の中宮彰子に仕えた。",
+"和泉式部":"平安時代中期の女流歌人。情熱的な恋の歌で知られ、百人一首にも選ばれている。",
+"西行法師":"平安時代末期から鎌倉時代初期の僧・歌人。旅や自然、桜や月を題材にした歌を多く残した。",
+"藤原定家":"鎌倉時代初期の公家・歌人。『新古今和歌集』の撰者の一人で、百人一首の成立にも深く関わった。",
+"後鳥羽院":"鎌倉時代初期の上皇。和歌を愛好し、『新古今和歌集』の編纂を主導した。"
+};
+function runResearch(term){
+ const q=String(term||"").trim(), box=$("researchResults"), category=$("researchCategory").value;
+ if(!q){box.innerHTML='<p class="small">検索ワードを入力してね。</p>';return}
+ const norm=v=>String(v||"").toLowerCase().replace(/[\s　・。、]/g,"");
+ const needle=norm(q), results=[];
+ if(category==="all"||category==="author"||category==="background"){
+  Object.entries(authorNotes).forEach(([name,note])=>{if(norm(name).includes(needle)||norm(note).includes(needle)||needle==="作者")results.push({title:name,tag:"作者プロフィール",body:note})});
+ }
+ if(category==="all"||category==="poem"||category==="background"){
+  poems.forEach(([n,upper,author])=>{
+   const lower=lowerVerses[String(n)]||"";
+   if(norm(String(n)).includes(needle)||norm(upper).includes(needle)||norm(lower).includes(needle)||norm(author).includes(needle)||needle==="作者"){
+    results.push({title:"第"+n+"番「"+upper+"」",tag:"和歌・作者："+author,body:"下の句："+lower+"。上の句と下の句を合わせて一首になるよ。歌の詳しい意味は、歌に出てくる言葉や季節・場面から読み解いてみよう。"});
+   }
+  });
+ }
+ if(category==="background"&&["平安時代","平安","時代"].some(x=>q.includes(x))){
+  results.unshift({title:"平安時代の和歌",tag:"時代背景",body:"平安時代には、宮廷や貴族のあいだで和歌が大切な教養・コミュニケーションとして用いられたよ。季節、恋、別れ、旅などを、限られた言葉と季節の景物に重ねて表現したんだ。"});
+ }
+ if(!results.length){box.innerHTML='<p class="small">一致する項目が見つからなかったよ。作者名・歌番号・上の句・下の句で試してみてね。</p>';return}
+ box.innerHTML='<p class="small" style="color:#8cf3ff">SEARCH RESULTS · '+results.length+'件</p>';
+ results.slice(0,30).forEach(item=>{const card=document.createElement("article");card.style.cssText="padding:13px;margin:10px 0;border:1px solid #4ad8ed66;border-radius:12px;background:#0a2139";const h=document.createElement("b");h.textContent=item.title;h.style.color="#a4f5ff";const tag=document.createElement("div");tag.textContent=item.tag;tag.className="small";tag.style.cssText="color:#7ebed1;margin:5px 0";const body=document.createElement("p");body.textContent=item.body;body.style.cssText="color:#e4f7fc;margin:6px 0 0;line-height:1.7";card.append(h,tag,body);box.append(card)});
+}
+$("researchSearchButton").onclick=()=>runResearch($("researchQuery").value);
+$("researchQuery").addEventListener("keydown",e=>{if(e.key==="Enter")runResearch($("researchQuery").value)});
+document.querySelectorAll("[data-research]").forEach(b=>b.addEventListener("click",()=>{$("researchQuery").value=b.getAttribute("data-research");runResearch($("researchQuery").value)}));
 $("publicProfileBack").onclick=showHome;
 $("profileFollowButton").onclick=async()=>{if(!currentPublicProfile)return;try{if(currentPublicProfile.isFollowing){await window.hyakuninSocial.unfollow(currentPublicProfile.id)}else{await window.hyakuninSocial.follow(currentPublicProfile.id)}await openPublicProfile(currentPublicProfile.id)}catch(e){$("publicLastStudy").textContent="フォローを更新できなかったよ。ログイン状態を確認してね。"}};
 $("showFollowersButton").onclick=()=>renderPublicPeople("followers");
@@ -111,8 +148,12 @@ async function openPublicProfile(userId){
  try{
   const data=await window.hyakuninSocial.getProfile(userId==="me"?null:userId);
   currentPublicProfile=data;
-  $("publicAvatar").src=data.avatar_url||"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%23eadfc9'/%3E%3Ctext x='50' y='63' font-size='48' text-anchor='middle' fill='%23963f37'%3E花%3C/text%3E%3C/svg%3E";
-  $("publicName").textContent=data.display_name||data.username||"ユーザー";
+  const localOwnProfile = userId==="me" ? (profile || (()=>{try{return JSON.parse(localStorage.getItem(profileKey)||"null")}catch(_){return null}})()) : null;
+  const ownAvatar = localOwnProfile?.avatar || "";
+  const fallbackAvatar = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%23eadfc9'/%3E%3Ctext x='50' y='63' font-size='48' text-anchor='middle' fill='%23963f37'%3E花%3C/text%3E%3C/svg%3E";
+  $("publicAvatar").onerror=()=>{$("publicAvatar").src=fallbackAvatar};
+  $("publicAvatar").src=(ownAvatar || data.avatar_url || fallbackAvatar);
+  $("publicName").textContent=(localOwnProfile?.name || data.display_name || data.username || "ユーザー");
   $("publicUsername").textContent=data.username?"@"+data.username:"";
   const p=data.stats||{};
   $("publicTotal").textContent=(p.total||0)+"問";$("publicAccuracy").textContent=(p.accuracy||0)+"%";$("publicTests").textContent=(p.tests||0)+"回";$("publicCorrect").textContent=(p.correct||0)+"問";
@@ -493,13 +534,17 @@ const saved=localStorage.getItem(profileKey);if(saved){try{profile=JSON.parse(sa
       if (error || !data) return !!localProfile;
       const cloudAvatar = data.avatar_url || "";
       const localAvatar = localProfile?.avatar || "";
-      const avatar = cloudAvatar || localAvatar;
-      const name = (data.display_name || localProfile?.name || data.username || "ユーザー").trim();
+      const avatar = localAvatar || cloudAvatar;
+      // 表示名はログインIDとは別。端末に保存されたニックネームを優先する。
+      let name = (localProfile?.name && localProfile.name !== data.username)
+        ? localProfile.name
+        : ((data.display_name && data.display_name !== data.username) ? data.display_name : "さり");
+      name = String(name || "さり").trim();
       const merged = { name, avatar };
       if (JSON.stringify(merged) !== JSON.stringify(localProfile)) localStorage.setItem("hyakunin-profile-v2", JSON.stringify(merged));
-      if (!cloudAvatar && localAvatar) {
-        const { error: saveError } = await accountClient.from("profiles").upsert({id:signedInUser.id,display_name:name,avatar_url:localAvatar},{onConflict:"id"});
-        if (saveError) console.warn("profile avatar sync failed",saveError);
+      if ((!cloudAvatar && localAvatar) || data.display_name !== name) {
+        const { error: saveError } = await accountClient.from("profiles").upsert({id:signedInUser.id,display_name:name,avatar_url:avatar || null},{onConflict:"id"});
+        if (saveError) console.warn("profile sync failed",saveError);
       }
       return true;
     } catch (_error) { return false; }

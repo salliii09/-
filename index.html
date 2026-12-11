@@ -58,9 +58,9 @@ function progressSnapshot(){return {total:progress.total,correct:progress.correc
 function saveWrong(ids){localStorage.setItem(wrongKey,JSON.stringify([...new Set(ids)]));window.hyakuninCloudSave?.()}
 function shuffle(a){return [...a].sort(()=>Math.random()-.5)}
 function updateProfilePreview(){if(avatarData)$("avatarPreview").src=avatarData}
-$("avatarFile").onchange=e=>{const file=e.target.files[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{avatarData=reader.result;updateProfilePreview()};reader.readAsDataURL(file)};
+$("avatarFile").onchange=e=>{const file=e.target.files[0];if(!file)return;if(!file.type.startsWith("image/")){$("profileStatus").textContent="画像ファイルを選んでね。";return}const reader=new FileReader();reader.onload=()=>{const img=new Image();img.onload=()=>{const max=512,scale=Math.min(1,max/Math.max(img.width,img.height)),canvas=document.createElement("canvas");canvas.width=Math.max(1,Math.round(img.width*scale));canvas.height=Math.max(1,Math.round(img.height*scale));canvas.getContext("2d").drawImage(img,0,0,canvas.width,canvas.height);avatarData=canvas.toDataURL("image/jpeg",0.82);updateProfilePreview();$("profileStatus").textContent="画像を読み込んだよ。保存を押してね。"};img.onerror=()=>{$("profileStatus").textContent="画像を読み込めなかったよ。別の画像を試してね。"};img.src=reader.result};reader.onerror=()=>{$("profileStatus").textContent="画像の読み込みに失敗したよ。"};reader.readAsDataURL(file)};
 function showHome(){ $("welcome").textContent="こんにちは、"+(profile?.name||"あなた")+" さん";show("homeScreen")}
-$("saveProfile").onclick=()=>{const name=$("nickname").value.trim();if(!name){$("profileStatus").textContent="名前を入力してね。";return}profile={name,avatar:avatarData||$("avatarPreview").src};localStorage.setItem(profileKey,JSON.stringify(profile));window.hyakuninCloudSave?.();showHome()};
+$("saveProfile").onclick=async()=>{const name=$("nickname").value.trim();if(!name){$("profileStatus").textContent="名前を入力してね。";return}profile={name,avatar:avatarData||profile?.avatar||""};try{localStorage.setItem(profileKey,JSON.stringify(profile));$("welcome").textContent="こんにちは、"+name+" さん";showHome();$("profileStatus").textContent="プロフィールを保存したよ。";if(window.hyakuninSaveProfileCloud){const ok=await window.hyakuninSaveProfileCloud(profile);if(!ok)$("cloudStatus").textContent="プロフィールはこの端末に保存済み。クラウド同期は再試行が必要だよ。"}window.hyakuninCloudSave?.()}catch(err){$("profileStatus").textContent="保存できなかったよ。画像を小さくしてもう一度試してね。"}};
 $("editProfile").onclick=()=>{ $("nickname").value=profile?.name||"";avatarData=profile?.avatar||"";if(avatarData)updateProfilePreview();show("profileScreen")};
 $("testBtn").onclick=()=>show("settingsScreen");
 $("battleBtn").onclick=()=>location.href="./battle.html";
@@ -286,6 +286,13 @@ const saved=localStorage.getItem(profileKey);if(saved){try{profile=JSON.parse(sa
     const status = $a("cloudStatus");
     if (status) status.textContent = "✓ 学習記録をクラウドに保存したよ。";
   }
+  window.hyakuninSaveProfileCloud = async (profile) => {
+    if (!signedInUser) return true;
+    const { error } = await accountClient.from("profiles").upsert({ id: signedInUser.id, display_name: profile.name, avatar_url: profile.avatar || null }, { onConflict: "id" });
+    if (error) { const status = $a("cloudStatus"); if (status) status.textContent = "プロフィールのクラウド保存に失敗したよ。"; return false; }
+    return true;
+  };
+
   window.hyakuninCloudSave = () => {
     if (!signedInUser) return;
     clearTimeout(saveTimer);
@@ -398,13 +405,26 @@ const saved=localStorage.getItem(profileKey);if(saved){try{profile=JSON.parse(sa
         return;
       }
       await restoreProfileFromAccount();
-      if (!localStorage.getItem("hyakunin-profile-v2")) {
-        document.querySelectorAll("main > section.panel").forEach(el => el.classList.add("hidden"));
+      document.querySelectorAll("main > section.panel").forEach(el => el.classList.add("hidden"));
+      const localProfile = localStorage.getItem("hyakunin-profile-v2");
+      if (localProfile) {
+        $a("homeScreen").classList.remove("hidden");
+        const p = JSON.parse(localProfile);
+        $a("welcome").textContent = "こんにちは、" + (p.name || "あなた") + " さん";
+      } else {
         $a("profileScreen").classList.remove("hidden");
       }
     } catch (_error) {
       const status = $a("cloudStatus");
-      if (status) status.textContent = "クラウドの読み込みに失敗したよ。再読み込みしてね。";
+      if (status) status.textContent = "クラウドの読み込みに失敗したよ。端末内のプロフィールで続けられるよ。";
+      const localProfile = localStorage.getItem("hyakunin-profile-v2");
+      document.querySelectorAll("main > section.panel").forEach(el => el.classList.add("hidden"));
+      if (localProfile) {
+        $a("homeScreen").classList.remove("hidden");
+        try { $a("welcome").textContent = "こんにちは、" + (JSON.parse(localProfile).name || "あなた") + " さん"; } catch (_) {}
+      } else {
+        $a("profileScreen").classList.remove("hidden");
+      }
     }
   })();
 })();

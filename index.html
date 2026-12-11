@@ -217,7 +217,7 @@ $("resultsHome").onclick=showHome;
 $("quit").onclick=()=>{if(confirm("テストを終了してメニューに戻る？"))showHome()};
 const saved=localStorage.getItem(profileKey);if(saved){try{profile=JSON.parse(saved);showHome();ensureFriendPeer();const invite=new URLSearchParams(location.search).get("friend");if(invite&&/^[A-Z0-9]{6,12}$/i.test(invite)){$("friendCode").value=invite.toUpperCase();show("friendScreen");$("friendConnectArea").classList.remove("hidden");$("friendProgressArea").classList.add("hidden");$("friendConnectStatus").textContent="プロフィール招待リンクから来たよ。接続して友達リクエストを送ってね。"}}catch(e){show("profileScreen")}}else show("profileScreen");
 </script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0/dist/umd/supabase.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0/dist/umd/supabase.js"></script>
 <script>
 (() => {
   const SUPABASE_URL = "https://xxyfxysgeifcfoydzarm.supabase.co";

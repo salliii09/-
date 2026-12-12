@@ -82,7 +82,7 @@ function updateProfilePreview(){if(avatarData)$("avatarPreview").src=avatarData}
 $("avatarFile").onchange=e=>{const file=e.target.files[0];if(!file)return;if(!file.type.startsWith("image/")){$("profileStatus").textContent="画像ファイルを選んでね。";return}const reader=new FileReader();reader.onload=()=>{const img=new Image();img.onload=()=>{const max=512,scale=Math.min(1,max/Math.max(img.width,img.height)),canvas=document.createElement("canvas");canvas.width=Math.max(1,Math.round(img.width*scale));canvas.height=Math.max(1,Math.round(img.height*scale));canvas.getContext("2d").drawImage(img,0,0,canvas.width,canvas.height);avatarData=canvas.toDataURL("image/jpeg",0.82);updateProfilePreview();$("profileStatus").textContent="画像を読み込んだよ。保存を押してね。"};img.onerror=()=>{$("profileStatus").textContent="画像を読み込めなかったよ。別の画像を試してね。"};img.src=reader.result};reader.onerror=()=>{$("profileStatus").textContent="画像の読み込みに失敗したよ。"};reader.readAsDataURL(file)};
 function renderHomeProfile(){const img=$("homeAvatar");if(img)img.src=profile?.avatar||"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%23eadfc9'/%3E%3Ctext x='50' y='63' font-size='48' text-anchor='middle' fill='%23963f37'%3E花%3C/text%3E%3C/svg%3E";$("homeProfileName").textContent=profile?.name||"自分のプロフィールを見る"}
 function showHome(){ $("welcome").textContent="こんにちは、"+(profile?.name||"あなた")+" さん";renderHomeProfile();show("homeScreen")}
-$("saveProfile").addEventListener("click",async()=>{const name=$("nickname").value.trim();if(!name){$("profileStatus").textContent="名前を入力してね。";$("nickname").focus();return}const btn=$("saveProfile");btn.disabled=true;profile={name,avatar:avatarData||profile?.avatar||""};try{localStorage.setItem(profileKey,JSON.stringify(profile));$("welcome").textContent="こんにちは、"+name+" さん";showHome();$("profileStatus").textContent="プロフィールを保存したよ。";if(window.hyakuninSaveProfileCloud){const ok=await window.hyakuninSaveProfileCloud(profile);if(!ok){$("cloudStatus").textContent="アイコンのクラウド保存に失敗したよ。通信を確認してもう一度保存してね。";$("profileStatus").textContent="この端末には保存したよ。クラウド同期だけ失敗したので再保存してね。"}}window.hyakuninPublishProgress?.(progressSnapshot()).catch?.(()=>{});window.hyakuninCloudSave?.()}catch(err){$("profileStatus").textContent="保存できなかったよ。保存に失敗したので、もう一度試してね。"}finally{btn.disabled=false}});
+$("saveProfile").addEventListener("click",async()=>{const name=$("nickname").value.trim();if(!name){$("profileStatus").textContent="名前を入力してね。";$("nickname").focus();return}const btn=$("saveProfile");btn.disabled=true;profile={name,avatar:avatarData||profile?.avatar||""};try{localStorage.setItem(profileKey,JSON.stringify(profile));$("welcome").textContent="こんにちは、"+name+" さん";showHome();$("profileStatus").textContent="プロフィールを保存したよ。";if(window.hyakuninSaveProfileCloud){const ok=await window.hyakuninSaveProfileCloud(profile);if(!ok){$("cloudStatus").textContent="プロフィール名のクラウド保存に失敗したよ。通信を確認してもう一度保存してね。";$("profileStatus").textContent="この端末には保存したよ。クラウド同期だけ失敗したので再保存してね。"}}broadcastProfileUpdate();window.hyakuninPublishProgress?.(progressSnapshot()).catch?.(()=>{});window.hyakuninCloudSave?.()}catch(err){$("profileStatus").textContent="保存できなかったよ。保存に失敗したので、もう一度試してね。"}finally{btn.disabled=false}});
 $("editProfile").onclick=()=>{ $("nickname").value=profile?.name||"";avatarData=profile?.avatar||"";if(avatarData)updateProfilePreview();show("profileScreen")};
 $("homeProfileButton").onclick=()=>openPublicProfile("me");
 $("searchHubBtn").onclick=()=>show("searchHubScreen");
@@ -153,8 +153,8 @@ async function openPublicProfile(userId){
   const fallbackAvatar = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%23eadfc9'/%3E%3Ctext x='50' y='63' font-size='48' text-anchor='middle' fill='%23963f37'%3E花%3C/text%3E%3C/svg%3E";
   $("publicAvatar").onerror=()=>{$("publicAvatar").src=fallbackAvatar};
   $("publicAvatar").src=(ownAvatar || data.avatar_url || fallbackAvatar);
-  $("publicName").textContent=(localOwnProfile?.name || data.display_name || data.username || "ユーザー");
-  $("publicUsername").textContent=data.username?"@"+data.username:"";
+  $("publicName").textContent=(localOwnProfile?.name || (data.display_name && data.display_name!==data.username ? data.display_name : "プロフィール名未設定"));
+  $("publicUsername").textContent="";
   const p=data.stats||{};
   $("publicTotal").textContent=(p.total||0)+"問";$("publicAccuracy").textContent=(p.accuracy||0)+"%";$("publicTests").textContent=(p.tests||0)+"回";$("publicCorrect").textContent=(p.correct||0)+"問";
   $("publicLastStudy").textContent=p.lastTest?"最終学習："+p.lastTest:"学習記録はまだ公開されていないよ。";
@@ -178,7 +178,7 @@ async function searchPublicUsers(){
  box.textContent="検索中…";
  try{const list=await window.hyakuninSocial.searchUsers(term);box.innerHTML="";
   if(!list.length){box.textContent="まだ登録済みユーザーがいないみたい。友達にもこのサイトでアカウントを作ってもらってね。";return}
-  list.forEach(u=>{const row=document.createElement("div");row.className="resultrow";const img=document.createElement("img");img.className="avatar";img.style.width="42px";img.style.height="42px";img.src=u.avatar_url||"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%231b4864'/%3E%3Ctext x='50' y='63' font-size='48' text-anchor='middle' fill='%238cf3ff'%3E✦%3C/text%3E%3C/svg%3E";img.alt="";const label=document.createElement("span");label.textContent=(u.display_name||u.username||"ユーザー")+"  @"+(u.username||"");const b=document.createElement("button");b.className="secondary";b.textContent="プロフィール";b.onclick=()=>openPublicProfile(u.id);row.append(img,label,b);box.append(row)})
+  list.forEach(u=>{const row=document.createElement("div");row.className="resultrow";const img=document.createElement("img");img.className="avatar";img.style.width="42px";img.style.height="42px";img.src=u.avatar_url||"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%231b4864'/%3E%3Ctext x='50' y='63' font-size='48' text-anchor='middle' fill='%238cf3ff'%3E✦%3C/text%3E%3C/svg%3E";img.alt="";const label=document.createElement("span");label.textContent=(u.display_name && u.display_name!==u.username ? u.display_name : "プロフィール名未設定");const b=document.createElement("button");b.className="secondary";b.textContent="プロフィール";b.onclick=()=>openPublicProfile(u.id);row.append(img,label,b);box.append(row)})
  }catch(e){box.textContent="検索できなかったよ。ログイン状態を確認してね。"}
 }
 function renderMyProgress(){
@@ -266,6 +266,10 @@ function renderFriendRequests(){
   const no=document.createElement("button");no.className="secondary";no.textContent="拒否";no.onclick=()=>{r.connection.close();pendingFriends.delete(id);renderFriendRequests()};
   d.append(label,yes,no);el.append(d);
  });
+}
+function broadcastProfileUpdate(){
+ const payload={type:"profile",code:friendCode,name:profile?.name||"プロフィール名未設定",avatar:profile?.avatar||"",progress:progressSnapshot()};
+ friendConnections.forEach(c=>{if(c.open)c.send(payload)});
 }
 function renderFriends(){
  const el=$("friendsList");el.innerHTML="";
@@ -417,7 +421,7 @@ const saved=localStorage.getItem(profileKey);if(saved){try{profile=JSON.parse(sa
         .ilike("display_name", "%" + clean + "%")
         .limit(20);
       if (error) throw error;
-      return (data || []).filter(x => x.id !== signedInUser.id).slice(0, 20);
+      return (data || []).filter(x => x.id !== signedInUser.id && x.display_name && String(x.display_name).trim() && x.display_name !== x.username).slice(0, 20);
     },
     async getProfile(userId) {
       if (!signedInUser) throw new Error("ログインが必要です");
@@ -538,11 +542,13 @@ const saved=localStorage.getItem(profileKey);if(saved){try{profile=JSON.parse(sa
       const cloudAvatar = data.avatar_url || "";
       const localAvatar = localProfile?.avatar || "";
       const avatar = localAvatar || cloudAvatar;
-      // 表示名はログインIDとは別。端末に保存されたニックネームを優先する。
-      let name = (localProfile?.name && localProfile.name !== data.username)
-        ? localProfile.name
-        : ((data.display_name && data.display_name !== data.username) ? data.display_name : "さり");
-      name = String(name || "さり").trim();
+      // 公開名にはプロフィールで設定した名前だけを使う。ログインIDは流用しない。
+      const cloudName = String(data.display_name || "").trim();
+      const localName = String(localProfile?.name || "").trim();
+      let name = cloudName && cloudName !== data.username
+        ? cloudName
+        : (localName && localName !== data.username ? localName : "プロフィール名未設定");
+      name = String(name).trim();
       const merged = { name, avatar };
       if (JSON.stringify(merged) !== JSON.stringify(localProfile)) localStorage.setItem("hyakunin-profile-v2", JSON.stringify(merged));
       if ((localAvatar && cloudAvatar !== localAvatar) || data.display_name !== name) {

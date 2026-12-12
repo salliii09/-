@@ -229,7 +229,7 @@ function ensureFriendPeer(){
 }
 function setupFriendConnection(c,initiated){
  friendConnections.set(c.peer,c);
- if(initiated)c.on("open",()=>c.send({type:"hello",code:friendCode,name:profile?.name||"ユーザー",progress:progressSnapshot()}));
+ if(initiated)c.on("open",()=>c.send({type:"hello",code:friendCode,name:profile?.name||"ユーザー",avatar:profile?.avatar||"",progress:progressSnapshot()}));
  c.on("data",d=>handleFriendData(c,d));
  c.on("close",()=>{friendConnections.delete(c.peer);const r=friendRecords.find(x=>"hyakunin-friend-"+x.code.toLowerCase()===c.peer);if(r){r.online=false;saveFriends()}renderFriends()});
 }
@@ -243,18 +243,18 @@ function handleFriendData(c,d){
  if(d.type==="hello"){
   const code=String(d.code||"").toUpperCase();if(!code)return;
   const old=friendRecords.find(x=>x.code===code);
-  if(old){old.name=d.name||old.name;old.progress=d.progress||old.progress;old.online=true;saveFriends();c.send({type:"accepted",code:friendCode,name:profile?.name||"ユーザー",progress:progressSnapshot()});renderFriends();renderFriendProgress()}
-  else{pendingFriends.set(c.peer,{code,name:d.name||"友達",progress:d.progress||null,connection:c});renderFriendRequests();$("friendConnectStatus").textContent=(d.name||"友達")+" から友達リクエストが届いたよ。"}
+  if(old){old.name=d.name||old.name;old.avatar=d.avatar||old.avatar||"";old.progress=d.progress||old.progress;old.online=true;saveFriends();c.send({type:"accepted",code:friendCode,name:profile?.name||"ユーザー",progress:progressSnapshot()});renderFriends();renderFriendProgress()}
+  else{pendingFriends.set(c.peer,{code,name:d.name||"友達",avatar:d.avatar||"",progress:d.progress||null,connection:c});renderFriendRequests();$("friendConnectStatus").textContent=(d.name||"友達")+" から友達リクエストが届いたよ。"}
  }
  if(d.type==="accepted"){
   const code=String(d.code||c.peer.replace("hyakunin-friend-","")).toUpperCase();
-  if(!friendRecords.some(x=>x.code===code))friendRecords.push({code,name:d.name||"友達",progress:d.progress||null,online:true});
+  if(!friendRecords.some(x=>x.code===code))friendRecords.push({code,name:d.name||"友達",avatar:d.avatar||"",progress:d.progress||null,online:true});
   const r=friendRecords.find(x=>x.code===code);if(r){r.name=d.name||r.name;r.progress=d.progress||r.progress;r.online=true}
-  saveFriends();c.send({type:"profile",code:friendCode,name:profile?.name||"ユーザー",progress:progressSnapshot()});renderFriends();renderFriendProgress();$("friendConnectStatus").textContent="友達追加が完了したよ！";
+  saveFriends();c.send({type:"profile",code:friendCode,name:profile?.name||"ユーザー",avatar:profile?.avatar||"",progress:progressSnapshot()});renderFriends();renderFriendProgress();$("friendConnectStatus").textContent="友達追加が完了したよ！";
  }
  if(d.type==="profile"){
   const r=friendRecords.find(x=>x.code===String(d.code||"").toUpperCase()||"hyakunin-friend-"+x.code.toLowerCase()===c.peer);
-  if(r){r.name=d.name||r.name;r.progress=d.progress||r.progress;r.online=true;saveFriends();renderFriends();renderFriendProgress()}
+  if(r){r.name=d.name||r.name;r.avatar=d.avatar||r.avatar||"";r.progress=d.progress||r.progress;r.online=true;saveFriends();renderFriends();renderFriendProgress()}
  }
 }
 function renderFriendRequests(){
@@ -262,7 +262,7 @@ function renderFriendRequests(){
  if(!pendingFriends.size){el.textContent="リクエストはありません。";return}
  pendingFriends.forEach((r,id)=>{
   const d=document.createElement("div");d.className="resultrow";const label=document.createElement("b");label.textContent=r.name+"（"+r.code+"）";
-  const yes=document.createElement("button");yes.textContent="追加する";yes.onclick=()=>{if(!friendRecords.some(x=>x.code===r.code))friendRecords.push({code:r.code,name:r.name,progress:r.progress,online:true});saveFriends();r.connection.send({type:"accepted",code:friendCode,name:profile?.name||"ユーザー",progress:progressSnapshot()});pendingFriends.delete(id);renderFriendRequests();renderFriends();renderFriendProgress()};
+  const yes=document.createElement("button");yes.textContent="追加する";yes.onclick=()=>{if(!friendRecords.some(x=>x.code===r.code))friendRecords.push({code:r.code,name:r.name,avatar:r.avatar||"",progress:r.progress,online:true});saveFriends();r.connection.send({type:"accepted",code:friendCode,name:profile?.name||"ユーザー",avatar:profile?.avatar||"",progress:progressSnapshot()});pendingFriends.delete(id);renderFriendRequests();renderFriends();renderFriendProgress()};
   const no=document.createElement("button");no.className="secondary";no.textContent="拒否";no.onclick=()=>{r.connection.close();pendingFriends.delete(id);renderFriendRequests()};
   d.append(label,yes,no);el.append(d);
  });
@@ -270,7 +270,8 @@ function renderFriendRequests(){
 function renderFriends(){
  const el=$("friendsList");el.innerHTML="";
  if(!friendRecords.length){el.textContent="まだ友達はいません。";return}
- friendRecords.forEach(r=>{const d=document.createElement("div");d.className="resultrow";const b=document.createElement("b");b.textContent=r.name+" ・ "+r.code;const st=document.createElement("span");st.className="small";st.textContent=r.online?"　オンライン":"　オフライン";d.append(b,st);el.append(d)});
+ const fallback="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%23eadfc9'/%3E%3Ctext x='50' y='63' font-size='48' text-anchor='middle' fill='%23963f37'%3E花%3C/text%3E%3C/svg%3E";
+ friendRecords.forEach(r=>{const d=document.createElement("div");d.className="resultrow";d.style.display="flex";d.style.alignItems="center";d.style.gap="10px";const img=document.createElement("img");img.className="avatar";img.style.width="44px";img.style.height="44px";img.src=r.avatar||fallback;img.onerror=()=>{img.src=fallback};const info=document.createElement("div");const name=document.createElement("b");name.textContent=r.name+" ・ "+r.code;const st=document.createElement("div");st.className="small";st.textContent=r.online?"オンライン":"オフライン";info.append(name,st);d.append(img,info);el.append(d)});
 }
 function renderFriendProgress(){
  const el=$("friendProgressList");el.innerHTML="";
